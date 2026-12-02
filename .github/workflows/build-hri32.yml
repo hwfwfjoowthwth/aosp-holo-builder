@@ -70,6 +70,8 @@ jobs:
             aosp-holo-builder \
             bash -c "
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
+              sed -i 's/HOST_GLOBAL_LDLIBS +=/HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl/' build/core/combo/HOST_linux-x86.mk && \
+              sed -i 's/LOCAL_LDLIBS +=/LOCAL_LDLIBS += -ldl/' external/qemu/Makefile.android && \
               sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
               sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
               git -C external/webkit checkout -- WebCore/dom/make_names.pl WebCore/bindings/scripts/InFilesParser.pm && \
