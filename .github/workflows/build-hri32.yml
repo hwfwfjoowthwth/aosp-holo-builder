@@ -18,10 +18,7 @@ jobs:
 
       - name: Install repo tool & sync AOSP tree
         run: |
-          mkdir -p ~/.bin
-          curl https://googleapis.com > ~/.bin/repo
-          chmod a+x ~/.bin/repo
-          export PATH="$HOME/.bin:$PATH"
+          sudo apt-get update && sudo apt-get install -y repo
           
           mkdir -p aosp && cd aosp
           git config --global user.name "Builder"
