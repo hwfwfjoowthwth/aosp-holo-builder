@@ -79,6 +79,8 @@ jobs:
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.c && \
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.c && \
               sed -i 's/-Werror//g' dalvik/vm/Dvm.mk && \
+              git -C external/gtest checkout -- include/gtest/internal/gtest-port.h && \
+              sed -i '1i #include <stddef.h>' external/gtest/include/gtest/internal/gtest-port.h && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
