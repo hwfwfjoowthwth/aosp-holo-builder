@@ -54,6 +54,7 @@ jobs:
               libxml2-utils xsltproc unzip python bc libswitch-perl && \
               ln -sf /usr/bin/gcc-4.6 /usr/bin/gcc && \
               ln -sf /usr/bin/g++-4.6 /usr/bin/g++ && \
+              ln -sf /usr/include/i386-linux-gnu/zconf.h /usr/include/zconf.h && \
               rm -rf /var/lib/apt/lists/*
           ENV JAVA_HOME=/usr/lib/jvm/java-6-openjdk-amd64
           ENV PATH=$JAVA_HOME/bin:$PATH
