@@ -86,7 +86,7 @@ jobs:
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
-              make -j$(nproc) WITHOUT_CHECK_API=true
+              make -j$(nproc) WITHOUT_CHECK_API=true BUILD_EMULATOR=false
             "
 
       - name: Upload compiled system images
