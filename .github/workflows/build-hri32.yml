@@ -42,7 +42,7 @@ jobs:
           sudo chown -R $USER:$USER /mnt/docker-ctx
           
           cat << 'EOF' > /mnt/docker-ctx/Dockerfile
-          FROM ubuntu:14.04
+          FROM ubuntu:12.04
           ENV DEBIAN_FRONTEND=noninteractive
           RUN dpkg --add-architecture i386 && \
               apt-get update && apt-get install -y \
