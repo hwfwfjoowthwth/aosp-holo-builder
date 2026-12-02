@@ -20,12 +20,19 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y repo
           
-          mkdir -p aosp && cd aosp
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
-          
-          repo init -u https://github.com
-          cp ../manifest.xml .repo/manifest.xml
+
+          # Create a local git repo holding your manifest as default.xml
+          mkdir -p local-manifest
+          cp manifest.xml local-manifest/default.xml
+          git -C local-manifest init -b main
+          git -C local-manifest add default.xml
+          git -C local-manifest commit -m "HRI32 manifest"
+
+          # Initialize repo directly from the local manifest repo
+          mkdir -p aosp && cd aosp
+          repo init -u "file://$GITHUB_WORKSPACE/local-manifest" -b main
           repo sync -c --no-tags --no-clone-bundle -j4
 
       - name: Compile HRI32 inside Ubuntu 14.04 container
