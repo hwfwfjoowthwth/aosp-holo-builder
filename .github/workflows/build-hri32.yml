@@ -62,13 +62,13 @@ jobs:
       - name: Compile HRI32 inside Ubuntu 14.04 container
         run: |
           docker run --rm \
-            -e PERL_HASH_SEED=0 \
-            -e PERL_PERTURB_KEYS=0 \
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
               sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
               sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
+              sed -i 's/keys %/sort { length(\$b) <=> length(\$a) } keys %/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
+              rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
               make -j$(nproc) WITHOUT_CHECK_API=true
