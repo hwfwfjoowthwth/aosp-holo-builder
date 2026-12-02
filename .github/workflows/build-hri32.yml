@@ -62,6 +62,8 @@ jobs:
       - name: Compile HRI32 inside Ubuntu 14.04 container
         run: |
           docker run --rm \
+            -e PERL_HASH_SEED=0 \
+            -e PERL_PERTURB_KEYS=0 \
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
@@ -71,7 +73,7 @@ jobs:
               lunch generic-eng && \
               make -j$(nproc) WITHOUT_CHECK_API=true
             "
-            
+
       - name: Upload compiled system images
         uses: actions/upload-artifact@v4
         with:
