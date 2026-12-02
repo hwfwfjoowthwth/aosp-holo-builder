@@ -73,6 +73,7 @@ jobs:
               git -C external/webkit checkout -- WebCore/dom/make_names.pl WebCore/bindings/scripts/InFilesParser.pm && \
               sed -i 's/if (\$isParsingCommonParameters) {/\$isParsingCommonParameters = 0 if (\$isParsingCommonParameters \&\& \/^\\\\S+\\\\s+\\\\S+=\/); if (\$isParsingCommonParameters) {/' external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
               sed -i 's/ssize_t i = indexOfKey(key);/ssize_t i = this->indexOfKey(key);/' frameworks/base/include/utils/KeyedVector.h && \
+              sed -i 's/LOCAL_CFLAGS +=/LOCAL_CFLAGS += -fpermissive/' frameworks/base/libs/utils/Android.mk && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
