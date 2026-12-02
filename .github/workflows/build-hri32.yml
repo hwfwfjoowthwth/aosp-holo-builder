@@ -68,7 +68,7 @@ jobs:
               sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
               sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
               git -C external/webkit checkout -- WebCore/dom/make_names.pl WebCore/bindings/scripts/InFilesParser.pm && \
-              sed -i 's/if (\$isParsingCommonParameters) {/\$isParsingCommonParameters = 0 if (\$isParsingCommonParameters \&\& \/^\\\\S+\\\\s+\\\\S+=\/); if (\$isParsingCommonParameters) {/' external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
+              sed -i 's/if (\$isParsingCommonParameters) {/\$isParsingCommonParameters = 0 if (\$isParsingCommonParameters \&\& !\/^\\\\w+\\\\s*=\/); if (\$isParsingCommonParameters) {/' external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
