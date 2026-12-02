@@ -61,6 +61,18 @@ jobs:
 
       - name: Compile HRI32 inside Ubuntu 14.04 container
         run: |
+          cat << 'EOF' > /mnt/aosp/src/fix_webkit.py
+          import re
+          files = [
+              "external/webkit/WebCore/dom/make_names.pl",
+              "external/webkit/WebCore/bindings/scripts/InFilesParser.pm"
+          ]
+          for path in files:
+              txt = open(path).read()
+              txt = re.sub(r"(?<!if \()(?<!unless \()keys (%[a-zA-Z0-9_]+)", r"sort { length($b) <=> length($a) } keys \1", txt)
+              open(path, "w").write(txt)
+          EOF
+
           docker run --rm \
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
@@ -68,8 +80,7 @@ jobs:
               sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
               sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
               git -C external/webkit checkout -- WebCore/dom/make_names.pl WebCore/bindings/scripts/InFilesParser.pm && \
-              perl -pi -e 's/foreach my \$(\w+) \(keys %(\w+)\)/foreach my \$$1 (sort keys %\$$2)/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
-              perl -pi -e 's/join\(\"\|\", keys %(\w+)\)/join(\"|\", sort { length(\$b) <=> length(\$a) } keys %\$$1)/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
+              python fix_webkit.py && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
@@ -81,5 +92,5 @@ jobs:
         with:
           name: hri32-images
           path: |
-            aosp/out/target/product/generic/*.img
+            /mnt/aosp/src/out/target/product/generic/*.img
           retention-days: 7
