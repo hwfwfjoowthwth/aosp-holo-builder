@@ -84,9 +84,10 @@ jobs:
               git -C external/gtest checkout -- include/gtest/internal/gtest-port.h && \
               sed -i '1i #include <stddef.h>' external/gtest/include/gtest/internal/gtest-port.h && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
+              find external/qemu -name "*.mk" -o -name "Makefile*" | xargs sed -i 's/include $(BUILD_HOST_EXECUTABLE)/LOCAL_LDLIBS += -ldl\ninclude $(BUILD_HOST_EXECUTABLE)/g' && \
               source build/envsetup.sh && \
               lunch generic-eng && \
-              make -j$(nproc) WITHOUT_CHECK_API=true BUILD_EMULATOR=false
+              make -j$(nproc) WITHOUT_CHECK_API=true
             "
 
       - name: Upload compiled system images
