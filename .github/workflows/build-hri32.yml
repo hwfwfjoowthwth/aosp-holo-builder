@@ -1,0 +1,47 @@
+name: Build Honeycomb HRI32
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free up disk space (~30GB recovered)
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h
+
+      - name: Checkout manifest repository
+        uses: actions/checkout@v4
+
+      - name: Install repo tool & sync AOSP tree
+        run: |
+          mkdir -p ~/.bin
+          curl https://googleapis.com > ~/.bin/repo
+          chmod a+x ~/.bin/repo
+          export PATH="$HOME/.bin:$PATH"
+          
+          mkdir -p aosp && cd aosp
+          git config --global user.name "Builder"
+          git config --global user.email "builder@example.com"
+          
+          repo init -u https://github.com
+          cp ../manifest.xml .repo/manifest.xml
+          repo sync -c --no-tags --no-clone-bundle -j4
+
+      - name: Compile HRI32 inside Ubuntu 14.04 container
+        run: |
+          docker run --rm \
+            -v "$PWD/aosp:/home/aosp/android" \
+            ghcr.io/YOUR_USERNAME/aosp-holo-builder:latest \
+            bash -c "source build/envsetup.sh && lunch generic-eng && make -j$(nproc)"
+
+      - name: Upload compiled system images
+        uses: actions/upload-artifact@v4
+        with:
+          name: hri32-images
+          path: |
+            aosp/out/target/product/generic/*.img
+          retention-days: 7
