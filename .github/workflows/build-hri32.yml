@@ -23,9 +23,13 @@ jobs:
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
 
+          # Find the manifest XML file in your repo
+          MANIFEST_FILE=$(find . -maxdepth 3 -name "*.xml" -not -path "./.git/*" -not -path "./.github/*" | head -n 1)
+          echo "Using manifest: $MANIFEST_FILE"
+
           # Create a local git repo holding your manifest as default.xml
           mkdir -p local-manifest
-          cp manifest.xml local-manifest/default.xml
+          cp "$MANIFEST_FILE" local-manifest/default.xml
           git -C local-manifest init -b main
           git -C local-manifest add default.xml
           git -C local-manifest commit -m "HRI32 manifest"
