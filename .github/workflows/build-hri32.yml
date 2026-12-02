@@ -85,7 +85,7 @@ jobs:
               sed -i '1i #include <stddef.h>' external/gtest/include/gtest/internal/gtest-port.h && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               find external/qemu -maxdepth 2 -type f \( -name "*.mk" -o -name "Makefile*" -o -name "Android.mk" \) -exec sed -i 's/BUILD_HOST_EXECUTABLE)/BUILD_HOST_EXECUTABLE)\nLOCAL_LDLIBS += -ldl/g' {} + && \
-              sed -i 's/BUILD_HOST_EXECUTABLE)/BUILD_HOST_EXECUTABLE)\nLOCAL_LDLIBS += -ldl/g' build/core/host_executable.mk && \
+              sed -i 's/PRIVATE_LDLIBS := \$(LOCAL_LDLIBS)/PRIVATE_LDLIBS := \$(LOCAL_LDLIBS) -ldl/' build/core/host_executable.mk && \
               source build/envsetup.sh && \
               lunch generic-eng && \
               make -j$(nproc) WITHOUT_CHECK_API=true
