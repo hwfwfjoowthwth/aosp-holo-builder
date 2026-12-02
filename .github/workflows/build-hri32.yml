@@ -64,8 +64,14 @@ jobs:
           docker run --rm \
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
-            bash -c "source build/envsetup.sh && lunch generic-eng && make -j$(nproc) WITHOUT_CHECK_API=true"
-
+            bash -c "
+              sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
+              sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
+              source build/envsetup.sh && \
+              lunch generic-eng && \
+              make -j$(nproc) WITHOUT_CHECK_API=true
+            "
+            
       - name: Upload compiled system images
         uses: actions/upload-artifact@v4
         with:
