@@ -42,7 +42,7 @@ jobs:
           sudo chown -R $USER:$USER /mnt/docker-ctx
           
           cat << 'EOF' > /mnt/docker-ctx/Dockerfile
-          FROM ubuntu:12.04
+          FROM ubuntu:14.04
           ENV DEBIAN_FRONTEND=noninteractive
           RUN dpkg --add-architecture i386 && \
               apt-get update && apt-get install -y \
@@ -67,7 +67,9 @@ jobs:
             bash -c "
               sed -i 's/user tag detected on new module/warning: user tag detected/' build/core/base_rules.mk && \
               sed -i '/warning: user tag detected/s/\$(error /\$(warning /' build/core/base_rules.mk && \
-              sed -i 's/keys %/sort { length(\$b) <=> length(\$a) } keys %/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
+              git -C external/webkit checkout -- WebCore/dom/make_names.pl WebCore/bindings/scripts/InFilesParser.pm && \
+              perl -pi -e 's/foreach my \$(\w+) \(keys %(\w+)\)/foreach my \$$1 (sort keys %\$$2)/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
+              perl -pi -e 's/join\(\"\|\", keys %(\w+)\)/join(\"|\", sort { length(\$b) <=> length(\$a) } keys %\$$1)/g' external/webkit/WebCore/dom/make_names.pl external/webkit/WebCore/bindings/scripts/InFilesParser.pm && \
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
