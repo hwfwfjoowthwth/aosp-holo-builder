@@ -35,40 +35,13 @@ jobs:
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
           repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
           repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4
-
-      - name: Build Ubuntu 14.04 legacy builder image
-        run: |
-          mkdir -p /mnt/docker-ctx
-          # Download archived Oracle JDK 6u45 (or place jdk-6u45-linux-x64.bin in your repo/release)
-          curl -fL "https://archive.org" -o /mnt/docker-ctx/jdk-6u45-linux-x64.bin
           
-          cat << 'EOF' > /mnt/docker-ctx/Dockerfile
-          FROM ubuntu:14.04
-          ENV DEBIAN_FRONTEND=noninteractive
-          RUN dpkg --add-architecture i386 && \
-              apt-get update && apt-get install -y \
-              git-core gnupg flex bison gperf build-essential \
-              zip curl zlib1g-dev gcc-multilib g++-multilib \
-              libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
-              libx11-dev lib32z1-dev ccache libgl1-mesa-dev \
-              libxml2-utils xsltproc unzip python2.7 bc \
-              && rm -rf /var/lib/apt/lists/*
-          COPY jdk-6u45-linux-x64.bin /tmp/
-          RUN chmod +x /tmp/jdk-6u45-linux-x64.bin && \
-              mkdir -p /usr/lib/jvm && cd /usr/lib/jvm && \
-              /tmp/jdk-6u45-linux-x64.bin && rm /tmp/jdk-6u45-linux-x64.bin
-          ENV JAVA_HOME=/usr/lib/jvm/jdk1.6.0_45
-          ENV PATH=$JAVA_HOME/bin:$PATH
-          WORKDIR /home/aosp/android
-          EOF
-          
-          docker build -t aosp-holo-builder /mnt/docker-ctx
-
       - name: Compile HRI32 inside Ubuntu 14.04 container
         run: |
+          IMAGE_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
           docker run --rm \
             -v "/mnt/aosp/src:/home/aosp/android" \
-            aosp-holo-builder \
+            "ghcr.io/${IMAGE_OWNER}/aosp-holo-builder:latest" \
             bash -c "source build/envsetup.sh && lunch generic-eng && make -j$(nproc)"
 
       - name: Upload compiled system images
