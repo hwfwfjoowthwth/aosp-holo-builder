@@ -69,9 +69,9 @@ jobs:
           ]
           for path in files:
               txt = open(path).read()
-              # Only sort in list contexts: foreach (...) and join(..., keys %hash)
-              txt = re.sub(r"(foreach\s+(?:my\s+\$\w+\s*)?\()\s*keys\s+(%[a-zA-Z0-9_]+)", r"\1sort { length($b) <=> length($a) } keys \2", txt)
-              txt = re.sub(r"(join\s*\([^,]+,\s*)keys\s+(%[a-zA-Z0-9_]+)", r"\1sort { length($b) <=> length($a) } keys \2", txt)
+              # Match both %hash and %$hashRef inside foreach (...) and join(..., ...)
+              txt = re.sub(r"(foreach\s+(?:my\s+\$\w+\s*)?\()\s*keys\s+(%[\$\w\{\}]+)", r"\1sort { length($b) <=> length($a) } keys \2", txt)
+              txt = re.sub(r"(join\s*\([^,]+,\s*)keys\s+(%[\$\w\{\}]+)", r"\1sort { length($b) <=> length($a) } keys \2", txt)
               open(path, "w").write(txt)
           EOF
 
@@ -86,7 +86,7 @@ jobs:
               rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
               lunch generic-eng && \
-              make -j$(nproc) WITHOUT_CHECK_API=true || (nl -ba external/webkit/WebCore/dom/make_names.pl | sed -n '135,175p' && exit 1)
+              make -j$(nproc) WITHOUT_CHECK_API=true || (nl -ba external/webkit/WebCore/bindings/scripts/InFilesParser.pm && exit 1)
             "
 
       - name: Upload compiled system images
