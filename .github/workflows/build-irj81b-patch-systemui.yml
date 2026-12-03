@@ -1,4 +1,4 @@
-name: Build ICS IRJ81B SystemUI patch
+name: Build ICS IRJ81B plus Patch
 
 on:
   workflow_dispatch:
@@ -75,7 +75,12 @@ jobs:
           mkdir -p frameworks/base/packages/SystemUI/res/drawable-mdpi
           cp frameworks/base/packages/SystemUI/res/drawable-hdpi/status_bar_close_on.png \
              frameworks/base/packages/SystemUI/res/drawable-mdpi/
-             
+
+      - name: Patch Emulator EGL & SurfaceFlinger Config
+        run: |
+          echo "0 0 android" > development/tools/emulator/opengl/system/egl/egl.cfg
+          echo "debug.egl.hw=0" >> build/target/product/generic.mk
+
       - name: Compile IRJ81B inside Ubuntu 14.04 container
         run: |
           docker run --rm \
