@@ -25,7 +25,12 @@ jobs:
           git config --global user.name "Builder"
           git config --global user.email "builder@example.com"
 
-          MANIFEST_FILE=$(find . -maxdepth 3 -name "./IRJ81B.xml" -not -path "./.git/*" -not -path "./.github/*" | head -n 1)
+          MANIFEST_FILE=$(find . -maxdepth 3 -name "IRJ81B.xml" -not -path "./.git/*" -not -path "./.github/*" | head -n 1)
+          if [ -z "$MANIFEST_FILE" ]; then
+            echo "Error: IRJ81B.xml not found in repository!"
+            find . -maxdepth 3
+            exit 1
+          fi
           mkdir -p /mnt/aosp/local-manifest
           cp "$MANIFEST_FILE" /mnt/aosp/local-manifest/default.xml
           git -C /mnt/aosp/local-manifest init -b main
