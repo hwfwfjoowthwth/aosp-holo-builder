@@ -69,7 +69,13 @@ jobs:
           EOF
           
           docker build -t aosp-holo-builder /mnt/docker-ctx
-
+          
+      - name: Patch SystemUI Missing Drawable
+        run: |
+          mkdir -p frameworks/base/packages/SystemUI/res/drawable-mdpi
+          cp frameworks/base/packages/SystemUI/res/drawable-hdpi/status_bar_close_on.png \
+             frameworks/base/packages/SystemUI/res/drawable-mdpi/
+             
       - name: Compile IRJ81B inside Ubuntu 14.04 container
         run: |
           docker run --rm \
