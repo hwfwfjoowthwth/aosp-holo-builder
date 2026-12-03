@@ -72,9 +72,20 @@ jobs:
           
       - name: Patch SystemUI Missing Drawable
         run: |
-          mkdir -p frameworks/base/packages/SystemUI/res/drawable-mdpi
-          cp frameworks/base/packages/SystemUI/res/drawable-hdpi/status_bar_close_on.png \
-             frameworks/base/packages/SystemUI/res/drawable-mdpi/
+          mkdir -p frameworks/base/packages/SystemUI/res/drawable-mdpi \
+                   frameworks/base/packages/SystemUI/res/drawable
+
+          FOUND_FILE=$(find frameworks/base/packages/SystemUI/res -name "status_bar_close_on*" | head -n 1)
+
+          if [ -n "$FOUND_FILE" ]; then
+            echo "Found asset at: $FOUND_FILE"
+            cp "$FOUND_FILE" frameworks/base/packages/SystemUI/res/drawable-mdpi/
+            cp "$FOUND_FILE" frameworks/base/packages/SystemUI/res/drawable/
+          else
+            echo "Asset not found in SystemUI/res. Listing existing drawable folders:"
+            ls -la frameworks/base/packages/SystemUI/res/
+            exit 1
+          fi
 
       - name: Patch Emulator EGL & SurfaceFlinger Config
         run: |
