@@ -1,4 +1,4 @@
-name: Build ICS IRJ81B
+name: Build ICS IRJ81B SystemUI patch
 
 on:
   workflow_dispatch:
