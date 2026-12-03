@@ -74,9 +74,9 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
+              git -C external/qemu checkout -- . && \
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
-              find external/qemu -type f \( -name '*.mk' -o -name 'Makefile*' \) -exec sed -i 's/include \$(BUILD_HOST_EXECUTABLE)/LOCAL_LDLIBS += -ldl\ninclude \$(BUILD_HOST_EXECUTABLE)/g' {} + && \
               source build/envsetup.sh && \
               lunch full-eng && \
               make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage
