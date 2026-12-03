@@ -81,6 +81,8 @@ jobs:
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp && \
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp && \
+              sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk && \
+              [ -f frameworks/compile/libbcc/Android.mk ] && sed -i 's/-Werror//g' frameworks/compile/libbcc/Android.mk || true && \
               source build/envsetup.sh && \
               lunch full-eng && \
               set -o pipefail && \
