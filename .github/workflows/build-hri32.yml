@@ -92,9 +92,10 @@ jobs:
             "
 
       - name: Upload compiled system images
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hri32-images
-          path: |
-            /mnt/aosp/src/out/target/product/generic/*.img
+          path: /mnt/aosp/src/out/target/product/generic/*.img
+          if-no-files-found: warn
           retention-days: 7
