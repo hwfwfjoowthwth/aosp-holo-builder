@@ -55,11 +55,13 @@ jobs:
               zip curl zlib1g-dev gcc-multilib g++-multilib \
               gcc-4.6 g++-4.6 gcc-4.6-multilib g++-4.6-multilib \
               libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
-              libx11-dev lib32z1-dev ccache libgl1-mesa-dev \
+              libx11-dev libx11-dev:i386 lib32z1-dev ccache \
+              libgl1-mesa-dev libgl1-mesa-dev:i386 libgl1-mesa-glx:i386 \
               libxml2-utils xsltproc unzip python bc libswitch-perl && \
               ln -sf /usr/bin/gcc-4.6 /usr/bin/gcc && \
               ln -sf /usr/bin/g++-4.6 /usr/bin/g++ && \
               ln -sf /usr/include/x86_64-linux-gnu/zconf.h /usr/include/zconf.h && \
+              ln -sf /usr/lib/i386-linux-gnu/mesa/libGL.so.1 /usr/lib/i386-linux-gnu/libGL.so && \
               rm -rf /var/lib/apt/lists/*
           ENV JAVA_HOME=/usr/lib/jvm/java-6-openjdk-amd64
           ENV PATH=$JAVA_HOME/bin:$PATH
