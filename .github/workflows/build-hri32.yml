@@ -88,7 +88,7 @@ jobs:
               sed -i 's/PRIVATE_LDLIBS := \$(LOCAL_LDLIBS)/PRIVATE_LDLIBS := \$(LOCAL_LDLIBS) -ldl/' build/core/host_executable.mk && \
               source build/envsetup.sh && \
               lunch generic-eng && \
-              make -j$(nproc) WITHOUT_CHECK_API=true systemimage ramdisk userdataimage
+              make -j$(nproc) WITHOUT_CHECK_API=true WITH_QEMU=false
             "
 
       - name: Upload compiled system images
