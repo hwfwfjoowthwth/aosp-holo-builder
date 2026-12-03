@@ -1,4 +1,4 @@
-name: Build Honeycomb HRI32
+name: Build ICS IRJ81B
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
           cp "$MANIFEST_FILE" /mnt/aosp/local-manifest/default.xml
           git -C /mnt/aosp/local-manifest init -b main
           git -C /mnt/aosp/local-manifest add default.xml
-          git -C /mnt/aosp/local-manifest commit -m "HRI32 manifest"
+          git -C /mnt/aosp/local-manifest commit -m "IRJ81B manifest"
 
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
           repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
@@ -63,7 +63,7 @@ jobs:
           
           docker build -t aosp-holo-builder /mnt/docker-ctx
 
-      - name: Compile HRI32 inside Ubuntu 14.04 container
+      - name: Compile IRJ81B inside Ubuntu 14.04 container
         run: |
           docker run --rm \
             -v "/mnt/aosp/src:/home/aosp/android" \
@@ -99,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hri32-images
+          name: irj81b-images
           path: /mnt/aosp/src/out/target/product/generic/*.img
           if-no-files-found: warn
           retention-days: 7
