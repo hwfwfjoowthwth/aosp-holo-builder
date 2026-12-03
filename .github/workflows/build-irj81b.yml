@@ -88,23 +88,23 @@ jobs:
               sed -i 's/-Werror//g' dalvik/vm/Dvm.mk && \
               git -C external/gtest checkout -- include/gtest/internal/gtest-port.h && \
               sed -i '1i #include <stddef.h>' external/gtest/include/gtest/internal/gtest-port.h && \
-              rm -rf out/target/product/generic/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
+              rm -rf out/target/product/full/obj/STATIC_LIBRARIES/libwebcore_intermediates/WebCore && \
               source build/envsetup.sh && \
-              lunch generic-eng && \
+              lunch full-eng && \
               make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage
             "
             
       - name: Fix permissions on compiled images
         if: always()
         run: |
-          sudo chown -R $USER:$USER /mnt/aosp/src/out/target/product/generic/
-          sudo chmod 644 /mnt/aosp/src/out/target/product/generic/*.img
+          sudo chown -R $USER:$USER /mnt/aosp/src/out/target/product/full/
+          sudo chmod 644 /mnt/aosp/src/out/target/product/full/*.img
 
       - name: Upload compiled system images
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: irj81b-images
-          path: /mnt/aosp/src/out/target/product/generic/*.img
+          path: /mnt/aosp/src/out/target/product/full/*.img
           if-no-files-found: warn
           retention-days: 7
