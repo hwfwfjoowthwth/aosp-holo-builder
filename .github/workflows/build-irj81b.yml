@@ -83,8 +83,21 @@ jobs:
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp && \
               source build/envsetup.sh && \
               lunch full-eng && \
-              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage
+              set -o pipefail && \
+              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee build.log || {
+                echo '=== ACTUAL BUILD ERRORS ==='
+                grep -n -C 15 -E '(\*\*\* \[|error:|undefined reference|cannot find)' build.log | tail -n 120
+                exit 1
+              }
             "
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: irj81b-build-log
+          path: /mnt/aosp/src/build.log
+          retention-days: 3
             
       - name: Fix permissions on compiled images
         if: always()
