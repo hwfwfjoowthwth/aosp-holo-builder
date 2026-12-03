@@ -89,6 +89,12 @@ jobs:
               make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage
             "
             
+      - name: Fix permissions on compiled images
+        if: always()
+        run: |
+          sudo chown -R $USER:$USER /mnt/aosp/src/out/target/product/generic/
+          sudo chmod 644 /mnt/aosp/src/out/target/product/generic/*.img
+
       - name: Upload compiled system images
         if: always()
         uses: actions/upload-artifact@v4
