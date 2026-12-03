@@ -56,7 +56,7 @@ jobs:
               gcc-4.6 g++-4.6 gcc-4.6-multilib g++-4.6-multilib \
               libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
               libx11-dev libx11-dev:i386 lib32z1-dev ccache \
-              libgl1-mesa-dev libgl1-mesa-dev:i386 libgl1-mesa-glx:i386 \
+              libgl1-mesa-dev libgl1-mesa-glx:i386 \
               libxml2-utils xsltproc unzip python bc libswitch-perl && \
               ln -sf /usr/bin/gcc-4.6 /usr/bin/gcc && \
               ln -sf /usr/bin/g++-4.6 /usr/bin/g++ && \
