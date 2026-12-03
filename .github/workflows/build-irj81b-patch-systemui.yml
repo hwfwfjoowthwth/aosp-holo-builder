@@ -70,32 +70,20 @@ jobs:
           
           docker build -t aosp-holo-builder /mnt/docker-ctx
           
-      - name: Locate & Patch SystemUI
+      - name: Patch SystemUI Missing Drawable
         run: |
-          # Clean up the empty folder if frameworks/base was created from scratch
-          rm -rf frameworks/base/packages/SystemUI/res/drawable*
-          rmdir -p frameworks/base/packages/SystemUI/res 2>/dev/null || true
+          cd aosp
+          SYSUI_RES="frameworks/base/packages/SystemUI/res"
+          mkdir -p "$SYSUI_RES/drawable-mdpi" "$SYSUI_RES/drawable"
 
-          # Find where SystemUI actually lives in the workspace
-          SYSUI_DIR=$(find . -maxdepth 5 -type d -name "SystemUI" | head -n 1)
-
-          if [ -z "$SYSUI_DIR" ]; then
-            echo "SystemUI directory not found anywhere! Workspace root contents:"
-            ls -la
-            exit 1
-          fi
-
-          echo "Found SystemUI at: $SYSUI_DIR"
-          ls -la "$SYSUI_DIR/res/"
-
-          FOUND_FILE=$(find "$SYSUI_DIR/res" -name "status_bar_close_on*" | head -n 1)
+          FOUND_FILE=$(find "$SYSUI_RES" -name "status_bar_close_on*" | head -n 1)
           if [ -n "$FOUND_FILE" ]; then
-            mkdir -p "$SYSUI_DIR/res/drawable-mdpi" "$SYSUI_DIR/res/drawable"
-            cp "$FOUND_FILE" "$SYSUI_DIR/res/drawable-mdpi/"
-            cp "$FOUND_FILE" "$SYSUI_DIR/res/drawable/"
-            echo "Patched with: $FOUND_FILE"
+            echo "Found asset at: $FOUND_FILE"
+            cp "$FOUND_FILE" "$SYSUI_RES/drawable-mdpi/"
+            cp "$FOUND_FILE" "$SYSUI_RES/drawable/"
           else
-            echo "status_bar_close_on* not found in $SYSUI_DIR/res"
+            echo "Listing $SYSUI_RES:"
+            ls -la "$SYSUI_RES"
             exit 1
           fi
 
