@@ -91,12 +91,12 @@ jobs:
         run: |
           cd /mnt/aosp/src/frameworks/base
 
-          # Unshallow history from AOSP so historical commits are available
-          git fetch --unshallow https://googlesource.com master || \
+          # Fetch full history from the official AOSP frameworks/base repository
+          git fetch --unshallow https://googlesource.com android-4.0.1_r1 || \
           git fetch https://googlesource.com android-4.0.1_r1
 
-          # Search for the exact commit at 16:26:21 on 18 Aug 2011 (covering both UTC and PDT offsets)
-          COMMIT_HASH=$(git log --all --grep="" \
+          # Search for the exact commit at 16:26:21 on 18 Aug 2011
+          COMMIT_HASH=$(git log --all \
             --since="2011-08-18 16:00:00 -0700" \
             --until="2011-08-19 00:00:00 +0000" \
             --format="%H %ai %s" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp | \
