@@ -91,9 +91,13 @@ jobs:
         run: |
           cd /mnt/aosp/src/frameworks/base
 
-          # Fetch full history from the official AOSP frameworks/base repository
-          git fetch --unshallow https://googlesource.com android-4.0.1_r1 || \
-          git fetch https://googlesource.com android-4.0.1_r1
+          # Detect the remote name configured by repo (usually 'aosp' or 'origin')
+          REMOTE_NAME=$(git remote | head -n 1)
+          echo "Using remote: $REMOTE_NAME ($(git remote get-url "$REMOTE_NAME"))"
+
+          # Fetch the android-4.0.1_r1 tag (unshallowing history so Aug 2011 commits are available)
+          git fetch --unshallow "$REMOTE_NAME" android-4.0.1_r1 || \
+          git fetch "$REMOTE_NAME" android-4.0.1_r1
 
           # Search for the exact commit at 16:26:21 on 18 Aug 2011
           COMMIT_HASH=$(git log --all \
