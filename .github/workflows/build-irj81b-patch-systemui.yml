@@ -87,6 +87,32 @@ jobs:
             exit 1
           fi
 
+      - name: Backport 16:26:21 18 Aug 2011 libagl Revisions
+        run: |
+          cd /mnt/aosp/src/frameworks/base
+
+          # Unshallow history from AOSP so historical commits are available
+          git fetch --unshallow https://googlesource.com master || \
+          git fetch https://googlesource.com android-4.0.1_r1
+
+          # Search for the exact commit at 16:26:21 on 18 Aug 2011 (covering both UTC and PDT offsets)
+          COMMIT_HASH=$(git log --all --grep="" \
+            --since="2011-08-18 16:00:00 -0700" \
+            --until="2011-08-19 00:00:00 +0000" \
+            --format="%H %ai %s" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp | \
+            grep "16:26:21" | awk '{print $1}' | head -n 1)
+
+          if [ -n "$COMMIT_HASH" ]; then
+            echo "Found exact 16:26:21 revision: $COMMIT_HASH"
+            git show --stat "$COMMIT_HASH"
+            git checkout "$COMMIT_HASH" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp
+          else
+            echo "Exact timestamp match not found. Listing all Aug 18, 2011 libagl commits:"
+            git log --all --since="2011-08-18 00:00:00 -0700" --until="2011-08-19 00:00:00 +0000" \
+              --format="%H | %ai | %s" -- opengl/libagl/
+            exit 1
+          fi
+
       - name: Patch Emulator EGL & SurfaceFlinger Config
         run: |
           cd /mnt/aosp/src
