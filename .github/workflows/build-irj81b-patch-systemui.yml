@@ -91,29 +91,23 @@ jobs:
         run: |
           cd /mnt/aosp/src/frameworks/base
 
-          # Detect the remote name configured by repo (usually 'aosp' or 'origin')
           REMOTE_NAME=$(git remote | head -n 1)
-          echo "Using remote: $REMOTE_NAME ($(git remote get-url "$REMOTE_NAME"))"
+          echo "Using remote: $REMOTE_NAME"
 
-          # Fetch the android-4.0.1_r1 tag (unshallowing history so Aug 2011 commits are available)
-          git fetch --unshallow "$REMOTE_NAME" android-4.0.1_r1 || \
-          git fetch "$REMOTE_NAME" android-4.0.1_r1
+          # Fetch deep enough history from android-4.0.1_r1 to reach August 2011
+          git fetch --depth=5000 "$REMOTE_NAME" android-4.0.1_r1
 
-          # Search for the exact commit at 16:26:21 on 18 Aug 2011
-          COMMIT_HASH=$(git log --all \
-            --since="2011-08-18 16:00:00 -0700" \
-            --until="2011-08-19 00:00:00 +0000" \
-            --format="%H %ai %s" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp | \
-            grep "16:26:21" | awk '{print $1}' | head -n 1)
+          # Match by Author Date (%ai) since committer date may be later
+          COMMIT_HASH=$(git log FETCH_HEAD --format="%H %ai %s" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp | \
+            grep "2011-08-18 16:26:21" | awk '{print $1}' | head -n 1)
 
           if [ -n "$COMMIT_HASH" ]; then
             echo "Found exact 16:26:21 revision: $COMMIT_HASH"
             git show --stat "$COMMIT_HASH"
             git checkout "$COMMIT_HASH" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp
           else
-            echo "Exact timestamp match not found. Listing all Aug 18, 2011 libagl commits:"
-            git log --all --since="2011-08-18 00:00:00 -0700" --until="2011-08-19 00:00:00 +0000" \
-              --format="%H | %ai | %s" -- opengl/libagl/
+            echo "Exact timestamp match not found. Listing all 2011 libagl commits in history:"
+            git log FETCH_HEAD --format="%H | %ai | %ci | %s" -- opengl/libagl/state.cpp opengl/libagl/texture.cpp | grep "2011-"
             exit 1
           fi
 
