@@ -111,15 +111,6 @@ jobs:
             exit 1
           fi
 
-      - name: Patch Emulator EGL & SurfaceFlinger Config
-        run: |
-          cd /mnt/aosp/src
-          if [ -f development/tools/emulator/opengl/system/egl/egl.cfg ]; then
-            echo "0 0 android" > development/tools/emulator/opengl/system/egl/egl.cfg
-          fi
-          echo "" >> build/target/product/generic.mk
-          echo "PRODUCT_PROPERTY_OVERRIDES += debug.egl.hw=0" >> build/target/product/generic.mk
-
       - name: Compile IRJ81B inside Ubuntu 14.04 container
         run: |
           docker run --rm \
