@@ -79,7 +79,7 @@ jobs:
               git -C build checkout -- core/main.mk && \
               sed -i 's/\$(error stop)/# \$(error stop)/g' build/core/main.mk
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
-              echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
+              echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl -lX11' >> build/core/combo/HOST_linux-x86.mk
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp && \
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp && \
               sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk && \
