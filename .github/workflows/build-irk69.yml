@@ -108,14 +108,26 @@ jobs:
       - name: Fix permissions on compiled images
         if: always()
         run: |
-          sudo chown -R $USER:$USER /mnt/aosp/src/out/target/product/generic/
-          sudo chmod 644 /mnt/aosp/src/out/target/product/generic/*.img
+          sudo chown -R $USER:$USER /mnt/aosp/src/out || true
+          FOUND_IMGS=$(find /mnt/aosp/src/out -name "*.img" 2>/dev/null)
+          if [ -n "$FOUND_IMGS" ]; then
+            echo "Found images:"
+            echo "$FOUND_IMGS"
+            find /mnt/aosp/src/out -name "*.img" -exec chmod 644 {} +
+          else
+            echo "No .img files found! Checking directory structure and end of build.log:"
+            ls -la /mnt/aosp/src/out /mnt/aosp/src/out/target/product 2>/dev/null || true
+            tail -n 60 /mnt/aosp/src/build.log || true
+          fi
 
       - name: Upload compiled system images
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: irk69-images
-          path: /mnt/aosp/src/out/target/product/generic/*.img
+          path: |
+            /mnt/aosp/src/out/**/*.img
+            /mnt/aosp/src/build.log
           if-no-files-found: warn
           retention-days: 7
+          
