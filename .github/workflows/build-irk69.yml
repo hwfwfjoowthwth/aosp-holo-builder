@@ -81,7 +81,8 @@ jobs:
               sed -i 's/\$(error stop)/# \$(error stop)/g' build/core/main.mk && \
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
-              find development sdk -path '*opengl*renderer*/Android.mk' -exec sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g' {} + && \
+              grep -rl "LOCAL_MODULE := emulator_renderer" development sdk | xargs sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g' && \
+              grep -rl "LOCAL_MODULE := emulator_test_renderer" development sdk | xargs sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g' && \
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp && \
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp && \
               sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk && \
