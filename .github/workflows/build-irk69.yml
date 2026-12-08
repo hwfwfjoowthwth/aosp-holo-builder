@@ -63,6 +63,9 @@ jobs:
               ln -sf /usr/include/x86_64-linux-gnu/zconf.h /usr/include/zconf.h && \
               ln -sf /usr/lib/i386-linux-gnu/mesa/libGL.so.1 /usr/lib/i386-linux-gnu/libGL.so && \
               rm -rf /var/lib/apt/lists/*
+          RUN mv /usr/bin/ld /usr/bin/ld.real && \
+          printf '#!/bin/bash\nif [[ " $* " == *" elf_i386 "* ]]; then\n  exec /usr/bin/ld.real "$@" -L/usr/lib/i386-linux-gnu -lX11 -ldl\nelse\n  exec /usr/bin/ld.real "$@"\nfi\n' > /usr/bin/ld && \
+          chmod +x /usr/bin/ld
           ENV JAVA_HOME=/usr/lib/jvm/java-6-openjdk-amd64
           ENV PATH=$JAVA_HOME/bin:$PATH
           WORKDIR /home/aosp/android
