@@ -76,25 +76,23 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
-              git -C external/qemu checkout -- . && \
-              git -C build checkout -- core/main.mk && \
-              sed -i 's/\$(error stop)/# \$(error stop)/g' build/core/main.mk && \
-              sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
-              echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
-              grep -rl "LOCAL_MODULE := emulator_renderer" development sdk | xargs sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g' && \
-              grep -rl "LOCAL_MODULE := emulator_test_renderer" development sdk | xargs sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g' && \
-              git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp && \
-              sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp && \
-              sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk && \
-              [ -f frameworks/compile/libbcc/Android.mk ] && sed -i 's/-Werror//g' frameworks/compile/libbcc/Android.mk || true && \
-              source build/envsetup.sh && \
-              lunch full-eng && \
-              set -o pipefail && \
-              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee build.log || {
-                echo '=== ACTUAL BUILD ERRORS ==='
-                grep -n -C 15 -E '(\*\*\* \[|error:|undefined reference|cannot find)' build.log | tail -n 120
-                exit 1
-              }
+              set -e
+              git -C external/qemu checkout -- .
+              git -C build checkout -- core/main.mk
+              sed -i 's/\$(error stop)/# \$(error stop)/g' build/core/main.mk
+              sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk
+              echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk
+              grep -rl 'LOCAL_MODULE := emulator_renderer' development sdk | xargs -r sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g'
+              grep -rl 'LOCAL_MODULE := emulator_test_renderer' development sdk | xargs -r sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g'
+              git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp
+              sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp
+              sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk
+              [ -f frameworks/compile/libbcc/Android.mk ] && sed -i 's/-Werror//g' frameworks/compile/libbcc/Android.mk || true
+              source build/envsetup.sh
+              lunch full-eng
+              set -o pipefail
+              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee build.log
+              ls -lh out/target/product/generic/*.img
             "
 
       - name: Upload build log on failure
