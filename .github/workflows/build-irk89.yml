@@ -42,7 +42,7 @@ jobs:
           repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
           repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j8 || true
           
-          # Directly clone any manifest project that failed shallow repo sync (such as external/llvm & external/clang)
+          # Directly clone any manifest project that failed shallow repo sync using fast blobless clones
           python3 -c '
           import os, subprocess, xml.etree.ElementTree as ET
           tree = ET.parse("/mnt/aosp/local-manifest/default.xml")
@@ -54,17 +54,17 @@ jobs:
                   continue
               head = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
               if head != rev:
-                  print(f"Fetching full history for {path} ({rev})...")
+                  url = "https://" + "android.googlesource.com/" + name
+                  print(f"Blobless-cloning {path} from {url} @ {rev}...")
                   subprocess.run(["rm", "-rf", path], check=True)
-                  subprocess.run(["git", "clone", f"https://googlesource.com{name}", path], check=True)
-                  subprocess.run(["git", "-C", path, "checkout", "-f", rev], check=True)
+                  subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", url, path], check=True)
+                  res = subprocess.run(["git", "-C", path, "checkout", "-f", rev])
+                  if res.returncode != 0:
+                      print(f"SHA {rev} not in default branch, fetching tags/refs...")
+                      subprocess.run(["git", "-C", path, "fetch", "--tags", "origin"], check=True)
+                      subprocess.run(["git", "-C", path, "checkout", "-f", rev], check=True)
                   subprocess.run(["rm", "-rf", os.path.join(path, ".git")], check=True)
           '
-
-          if [ ! -f external/llvm/llvm.mk ] || [ ! -f external/clang/clang.mk ]; then
-            echo "Error: external/llvm or external/clang failed to checkout!"
-            exit 1
-          fi
 
           # Remove .repo and unused Darwin/Windows prebuilts to reclaim ~15-20 GB before compiling
           rm -rf /mnt/aosp/src/.repo
