@@ -95,11 +95,9 @@ jobs:
               find external -name 'Android.mk' -exec sed -i 's/LOCAL_NDK_VERSION := 5/LOCAL_NDK_VERSION := 6/g' {} +
               find frameworks packages -name 'Android.mk' -exec sed -i 's/LOCAL_SDK_VERSION := 14/LOCAL_SDK_VERSION := current/g' {} +
 
-              # Skip LLVM-dependent modules if external/llvm is not in IRK89.xml
+              # Recursively disable all Android.mk files in LLVM-dependent modules if external/llvm is missing
               if [ ! -f external/llvm/llvm.mk ]; then
-                for dir in external/mesa3d frameworks/compile/libbcc frameworks/compile/linkloader frameworks/compile/slang; do
-                  [ -f \"\$dir/Android.mk\" ] && mv \"\$dir/Android.mk\" \"\$dir/Android.mk.bak\"
-                done
+                find external/mesa3d frameworks/compile/libbcc frameworks/compile/linkloader frameworks/compile/slang -name 'Android.mk' -exec mv {} {}.bak \; 2>/dev/null || true
               fi
 
               source build/envsetup.sh
