@@ -92,6 +92,15 @@ jobs:
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp
               sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk
               [ -f frameworks/compile/libbcc/Android.mk ] && sed -i 's/-Werror//g' frameworks/compile/libbcc/Android.mk || true
+
+              # Fix NDK version mismatch (5 -> 6)
+              find external -name 'Android.mk' -exec sed -i 's/LOCAL_NDK_VERSION := 5/LOCAL_NDK_VERSION := 6/g' {} +
+
+              # Prevent missing llvm-host-build.mk / llvm-device-build.mk errors in mesa3d
+              if [ -f external/mesa3d/Android.mk ] && [ ! -f external/llvm/llvm-host-build.mk ]; then
+                mv external/mesa3d/Android.mk external/mesa3d/Android.mk.bak
+              fi
+
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
