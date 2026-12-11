@@ -42,13 +42,23 @@ jobs:
           repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
           repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j8 || true
 
-          # Deepen only repositories that failed shallow checkout (such as external/llvm & external/clang)
-          repo forall -c '
-            if [ "$(git rev-parse HEAD 2>/dev/null)" != "$REPO_RREV" ]; then
-              echo "Deep-fetching $REPO_PATH ($REPO_RREV)..."
-              git fetch --unshallow aosp || git fetch aosp
-              git checkout -f "$REPO_RREV"
-            fi
+          # Directly clone any manifest project that failed shallow repo sync (such as external/llvm & external/clang)
+          python3 -c '
+          import os, subprocess, xml.etree.ElementTree as ET
+          tree = ET.parse("/mnt/aosp/local-manifest/default.xml")
+          for proj in tree.findall("project"):
+              path = proj.get("path")
+              name = proj.get("name")
+              rev = proj.get("revision")
+              if not path or not name or not rev:
+                  continue
+              head = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+              if head != rev:
+                  print(f"Fetching full history for {path} ({rev})...")
+                  subprocess.run(["rm", "-rf", path], check=True)
+                  subprocess.run(["git", "clone", f"https://googlesource.com{name}", path], check=True)
+                  subprocess.run(["git", "-C", path, "checkout", "-f", rev], check=True)
+                  subprocess.run(["rm", "-rf", os.path.join(path, ".git")], check=True)
           '
 
           if [ ! -f external/llvm/llvm.mk ] || [ ! -f external/clang/clang.mk ]; then
