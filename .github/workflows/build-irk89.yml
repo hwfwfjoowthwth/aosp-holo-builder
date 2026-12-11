@@ -36,9 +36,11 @@ jobs:
           mkdir -p /mnt/aosp/local-manifest
           # Strip cts, docs, and unused device trees to save ~10+ GB and speed up sync
           grep -vE 'path="(cts|docs/|device/moto/|device/samsung/|device/ti/)' "$MANIFEST_FILE" > /mnt/aosp/local-manifest/default.xml
-          # Point LLVM & Clang to android-4.0.1_r1 so llvm.mk & clang.mk are included
+          # Align LLVM/Clang and audio HAL headers with frameworks/base
           sed -i 's|path="external/llvm" name="platform/external/llvm" revision="[^"]*"|path="external/llvm" name="platform/external/llvm" revision="refs/tags/android-4.0.1_r1"|g' /mnt/aosp/local-manifest/default.xml
           sed -i 's|path="external/clang" name="platform/external/clang" revision="[^"]*"|path="external/clang" name="platform/external/clang" revision="refs/tags/android-4.0.1_r1"|g' /mnt/aosp/local-manifest/default.xml
+          sed -i 's|path="system/media" name="platform/system/media" revision="[^"]*"|path="system/media" name="platform/system/media" revision="refs/tags/android-4.0.1_r1"|g' /mnt/aosp/local-manifest/default.xml
+          sed -i 's|path="hardware/libhardware" name="platform/hardware/libhardware" revision="[^"]*"|path="hardware/libhardware" name="platform/hardware/libhardware" revision="refs/tags/android-4.0.1_r1"|g' /mnt/aosp/local-manifest/default.xml
 
           git -C /mnt/aosp/local-manifest init -b main
           git -C /mnt/aosp/local-manifest add default.xml
