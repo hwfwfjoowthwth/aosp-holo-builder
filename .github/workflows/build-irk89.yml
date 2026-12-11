@@ -125,6 +125,12 @@ jobs:
               # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
               find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
 
+              # Provide external/llvm/llvm.mk if omitted in this IRK89 LLVM revision
+              if [ -d external/llvm ] && [ ! -f external/llvm/llvm.mk ]; then
+                ls -la external/llvm/*.mk || true
+                printf 'LLVM_ROOT_PATH := external/llvm\ninclude \$(LLVM_ROOT_PATH)/llvm-host-build.mk\n' > external/llvm/llvm.mk
+              fi
+
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
