@@ -116,8 +116,10 @@ jobs:
               # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
               find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
 
-              # Fix missing mkidentity-prebuilt.jar in sdklib
+              # Fix missing mkidentity-prebuilt.jar in sdklib and stub com.android.appauth.Certificate
               find sdk -name 'Android.mk' -exec sed -i 's/mkidentity-prebuilt//g' {} +
+              mkdir -p sdk/sdkmanager/libs/sdklib/src/com/android/appauth
+              printf 'package com.android.appauth;\npublic class Certificate {\n  public static final int VERSION = 1;\n  public static final int TYPE_IDENTITY = 1;\n  public static final int DIGEST_TYPE = 1;\n  public void setVersion(int v) {}\n  public void setType(int t) {}\n  public void setHashAlgo(int h) {}\n  public void setSigner(String s) {}\n  public void setPublicKey(byte[] k) {}\n  public void setSignature(byte[] s) {}\n  public byte[] encode() { return new byte[0]; }\n}\n' > sdk/sdkmanager/libs/sdklib/src/com/android/appauth/Certificate.java
 
               # Provide missing emulator camera media_profiles.xml expected by build/
               if [ ! -f development/tools/emulator/system/camera/media_profiles.xml ]; then
