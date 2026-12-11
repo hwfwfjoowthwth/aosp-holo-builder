@@ -64,7 +64,7 @@ jobs:
           if [ ! -f external/llvm/llvm.mk ] || [ ! -f external/clang/clang.mk ]; then
             echo "Replacing upstream LLVM/Clang with android-4.0.1_r1..."
             rm -rf external/llvm external/clang
-            git clone --depth=1 -b android-4.0.1_r1 "https://googlesource.com" external/llvm
+            git clone --depth=1 -b android-4.0.1_r1 "https://android.googlesource.com/platform/external/llvm" external/llvm
             git clone --depth=1 -b android-4.0.1_r1 "https://googlesource.com" external/clang
             rm -rf external/llvm/.git external/clang/.git
           fi
