@@ -95,6 +95,9 @@ jobs:
               find external -name 'Android.mk' -exec sed -i 's/LOCAL_NDK_VERSION := 5/LOCAL_NDK_VERSION := 6/g' {} +
               find frameworks packages -name 'Android.mk' -exec sed -i 's/LOCAL_SDK_VERSION := 14/LOCAL_SDK_VERSION := current/g' {} +
 
+              # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
+              find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
+
               # Recursively disable all Android.mk files in LLVM-dependent modules if external/llvm is missing
               if [ ! -f external/llvm/llvm.mk ]; then
                 find external/mesa3d frameworks/compile/libbcc frameworks/compile/linkloader frameworks/compile/slang -name 'Android.mk' -exec mv {} {}.bak \; 2>/dev/null || true
