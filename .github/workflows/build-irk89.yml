@@ -38,8 +38,13 @@ jobs:
           git -C /mnt/aosp/local-manifest commit -m "IRK89 manifest"
 
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
-          repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
+          repo init -u "file:///mnt/aosp/local-manifest" -b main
           repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4
+
+          if [ ! -f external/llvm/llvm.mk ] || [ ! -f external/clang/clang.mk ]; then
+            echo "Error: external/llvm or external/clang failed to checkout!"
+            exit 1
+          fi
           
       - name: Build Ubuntu 14.04 legacy builder image
         run: |
@@ -98,15 +103,10 @@ jobs:
               # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
               find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
 
-              # Recursively disable all Android.mk files in LLVM-dependent modules if external/llvm is missing
-              if [ ! -f external/llvm/llvm.mk ]; then
-                find external/mesa3d frameworks/compile/libbcc frameworks/compile/linkloader frameworks/compile/slang -name 'Android.mk' -exec mv {} {}.bak \; 2>/dev/null || true
-              fi
-
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
-              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee build.log
+              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage PhaseBeam 2>&1 | tee build.log
               ls -lh out/target/product/generic/*.img
             "
 
@@ -128,9 +128,10 @@ jobs:
             echo "$FOUND_IMGS"
             find /mnt/aosp/src/out -name "*.img" -exec chmod 644 {} +
           else
-            echo "No .img files found! Checking directory structure and end of build.log:"
-            ls -la /mnt/aosp/src/out /mnt/aosp/src/out/target/product 2>/dev/null || true
-            tail -n 60 /mnt/aosp/src/build.log || true
+            echo "=== Compiler Errors ==="
+            grep -E "error:|Error [0-9]+|No rule to make target|Stop\." /mnt/aosp/src/build.log | tail -n 40 || true
+            echo "=== End of build.log ==="
+            tail -n 40 /mnt/aosp/src/build.log || true
           fi
 
       - name: Upload compiled system images
@@ -143,4 +144,3 @@ jobs:
             /mnt/aosp/src/build.log
           if-no-files-found: warn
           retention-days: 7
-          
