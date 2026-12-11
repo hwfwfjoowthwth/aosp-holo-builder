@@ -114,6 +114,9 @@ jobs:
               # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
               find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
 
+              # Fix missing mkidentity-prebuilt.jar in sdklib
+              find sdk -name 'Android.mk' -exec sed -i 's/mkidentity-prebuilt//g' {} +
+
               # Provide missing emulator camera media_profiles.xml expected by build/
               if [ ! -f development/tools/emulator/system/camera/media_profiles.xml ]; then
                 mkdir -p development/tools/emulator/system/camera
