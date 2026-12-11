@@ -41,7 +41,7 @@ jobs:
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
           repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
           repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j8 || true
-
+          
           # Directly clone any manifest project that failed shallow repo sync (such as external/llvm & external/clang)
           python3 -c '
           import os, subprocess, xml.etree.ElementTree as ET
