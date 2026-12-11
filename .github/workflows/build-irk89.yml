@@ -9,7 +9,7 @@ jobs:
     steps:
       - name: Free up maximum disk space on root & /mnt
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/share/powershell
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/local/share/powershell /usr/local/share/chromium /usr/local/lib/node_modules
           sudo swapoff -a && sudo rm -f /mnt/swapfile /swapfile
           sudo mkdir -p /mnt/aosp
           sudo chown -R $USER:$USER /mnt/aosp
@@ -32,19 +32,34 @@ jobs:
             exit 1
           fi
           mkdir -p /mnt/aosp/local-manifest
-          cp "$MANIFEST_FILE" /mnt/aosp/local-manifest/default.xml
+          # Strip cts, docs, and unused device trees to save ~10+ GB and speed up sync
+          grep -vE 'path="(cts|docs/|device/moto/|device/samsung/|device/ti/)' "$MANIFEST_FILE" > /mnt/aosp/local-manifest/default.xml
           git -C /mnt/aosp/local-manifest init -b main
           git -C /mnt/aosp/local-manifest add default.xml
-          git -C /mnt/aosp/local-manifest commit -m "IRK89 manifest"
+          git -C /mnt/aosp/local-manifest commit -m "IRK89 trimmed manifest"
 
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
-          repo init -u "file:///mnt/aosp/local-manifest" -b main
-          repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j4
+          repo init -u "file:///mnt/aosp/local-manifest" -b main --depth=1
+          repo sync -c --no-tags --no-clone-bundle --optimized-fetch -j8 || true
+
+          # Deepen only repositories that failed shallow checkout (such as external/llvm & external/clang)
+          repo forall -c '
+            if [ "$(git rev-parse HEAD 2>/dev/null)" != "$REPO_RREV" ]; then
+              echo "Deep-fetching $REPO_PATH ($REPO_RREV)..."
+              git fetch --unshallow aosp || git fetch aosp
+              git checkout -f "$REPO_RREV"
+            fi
+          '
 
           if [ ! -f external/llvm/llvm.mk ] || [ ! -f external/clang/clang.mk ]; then
             echo "Error: external/llvm or external/clang failed to checkout!"
             exit 1
           fi
+
+          # Remove .repo and unused Darwin/Windows prebuilts to reclaim ~15-20 GB before compiling
+          rm -rf /mnt/aosp/src/.repo
+          rm -rf /mnt/aosp/src/prebuilt/darwin-x86 /mnt/aosp/src/prebuilt/windows
+          df -h
           
       - name: Build Ubuntu 14.04 legacy builder image
         run: |
@@ -85,15 +100,12 @@ jobs:
             aosp-holo-builder \
             bash -c "
               set -e
-              git -C external/qemu checkout -- .
-              git -C build checkout -- core/main.mk
               sed -i 's/\$(error stop)/# \$(error stop)/g' build/core/main.mk
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk
               sed -i 's/\$(LOCAL_LDLIBS)/\$(LOCAL_LDLIBS) -L\/usr\/lib\/i386-linux-gnu -lX11/g' build/core/host_executable.mk
               grep -rl 'LOCAL_MODULE := emulator_renderer' development sdk | xargs -r sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g'
               grep -rl 'LOCAL_MODULE := emulator_test_renderer' development sdk | xargs -r sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g'
-              git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp
 
               # Fix NDK 5 -> 6 and SDK 14 -> current mismatches
