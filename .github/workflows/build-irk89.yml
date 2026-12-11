@@ -114,6 +114,17 @@ jobs:
               # Prevent GCC 4.6 warnings from breaking LLVM/Clang/slang/libbcc
               find external/llvm external/clang frameworks/compile -name 'Android.mk' -exec sed -i 's/-Werror//g' {} + 2>/dev/null || true
 
+              # Provide missing emulator camera media_profiles.xml expected by build/
+              if [ ! -f development/tools/emulator/system/camera/media_profiles.xml ]; then
+                mkdir -p development/tools/emulator/system/camera
+                EXISTING_MP=\$(find device -name 'media_profiles.xml' | head -n 1)
+                if [ -n \"\$EXISTING_MP\" ]; then
+                  cp \"\$EXISTING_MP\" development/tools/emulator/system/camera/media_profiles.xml
+                else
+                  printf '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<MediaSettings>\n  <CamcorderProfiles>\n    <EncoderProfile quality=\"high\" fileFormat=\"3gp\" duration=\"30\">\n      <Video codec=\"m4v\" bitRate=\"384000\" width=\"352\" height=\"288\" frameRate=\"15\" />\n      <Audio codec=\"amrnb\" bitRate=\"12200\" sampleRate=\"8000\" channels=\"1\" />\n    </EncoderProfile>\n    <EncoderProfile quality=\"low\" fileFormat=\"3gp\" duration=\"30\">\n      <Video codec=\"m4v\" bitRate=\"192000\" width=\"176\" height=\"144\" frameRate=\"15\" />\n      <Audio codec=\"amrnb\" bitRate=\"12200\" sampleRate=\"8000\" channels=\"1\" />\n    </EncoderProfile>\n    <ImageEncoding quality=\"90\" />\n    <ImageEncoding quality=\"80\" />\n    <ImageEncoding quality=\"70\" />\n    <ImageDecoding memCap=\"20000000\" />\n    <Camera />\n  </CamcorderProfiles>\n  <EncoderOutputFileFormat name=\"3gp\" />\n  <EncoderOutputFileFormat name=\"mp4\" />\n  <VideoEncoderCap name=\"h264\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"12000000\" minFrameWidth=\"176\" maxFrameWidth=\"1280\" minFrameHeight=\"144\" maxFrameHeight=\"720\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <VideoEncoderCap name=\"h263\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"1000000\" minFrameWidth=\"176\" maxFrameWidth=\"352\" minFrameHeight=\"144\" maxFrameHeight=\"288\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <VideoEncoderCap name=\"m4v\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"2000000\" minFrameWidth=\"176\" maxFrameWidth=\"1280\" minFrameHeight=\"144\" maxFrameHeight=\"720\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <AudioEncoderCap name=\"aac\" enabled=\"true\" minBitRate=\"8192\" maxBitRate=\"96000\" minSampleRate=\"8000\" maxSampleRate=\"16000\" minChannels=\"1\" maxChannels=\"1\" />\n  <AudioEncoderCap name=\"amrwb\" enabled=\"true\" minBitRate=\"6600\" maxBitRate=\"23050\" minSampleRate=\"16000\" maxSampleRate=\"16000\" minChannels=\"1\" maxChannels=\"1\" />\n  <AudioEncoderCap name=\"amrnb\" enabled=\"true\" minBitRate=\"5525\" maxBitRate=\"12200\" minSampleRate=\"8000\" maxSampleRate=\"8000\" minChannels=\"1\" maxChannels=\"1\" />\n  <VideoDecoderCap name=\"wmv\" enabled=\"false\" />\n  <AudioDecoderCap name=\"wma\" enabled=\"false\" />\n</MediaSettings>\n' > development/tools/emulator/system/camera/media_profiles.xml
+                fi
+              fi
+
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
