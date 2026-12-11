@@ -90,15 +90,16 @@ jobs:
               grep -rl 'LOCAL_MODULE := emulator_test_renderer' development sdk | xargs -r sed -i 's|include \$(BUILD_HOST_EXECUTABLE)|LOCAL_LDLIBS += -L/usr/lib/i386-linux-gnu -lX11\ninclude \$(BUILD_HOST_EXECUTABLE)|g'
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp
               sed -i '1i #include <sys/resource.h>' dalvik/vm/native/dalvik_system_Zygote.cpp
-              sed -i 's/-Werror//g' frameworks/compile/slang/Android.mk
-              [ -f frameworks/compile/libbcc/Android.mk ] && sed -i 's/-Werror//g' frameworks/compile/libbcc/Android.mk || true
 
-              # Fix NDK version mismatch (5 -> 6)
+              # Fix NDK 5 -> 6 and SDK 14 -> current mismatches
               find external -name 'Android.mk' -exec sed -i 's/LOCAL_NDK_VERSION := 5/LOCAL_NDK_VERSION := 6/g' {} +
+              find frameworks packages -name 'Android.mk' -exec sed -i 's/LOCAL_SDK_VERSION := 14/LOCAL_SDK_VERSION := current/g' {} +
 
-              # Prevent missing llvm-host-build.mk / llvm-device-build.mk errors in mesa3d
-              if [ -f external/mesa3d/Android.mk ] && [ ! -f external/llvm/llvm-host-build.mk ]; then
-                mv external/mesa3d/Android.mk external/mesa3d/Android.mk.bak
+              # Skip LLVM-dependent modules if external/llvm is not in IRK89.xml
+              if [ ! -f external/llvm/llvm.mk ]; then
+                for dir in external/mesa3d frameworks/compile/libbcc frameworks/compile/linkloader frameworks/compile/slang; do
+                  [ -f \"\$dir/Android.mk\" ] && mv \"\$dir/Android.mk\" \"\$dir/Android.mk.bak\"
+                done
               fi
 
               source build/envsetup.sh
