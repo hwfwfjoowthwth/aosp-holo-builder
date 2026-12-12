@@ -77,7 +77,7 @@ jobs:
               libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
               libx11-dev libx11-dev:i386 lib32z1-dev ccache \
               libgl1-mesa-dev libgl1-mesa-glx:i386 \
-              libxml2-utils xsltproc unzip python bc libswitch-perl && \
+              libxml2-utils xsltproc unzip python bc libswitch-perl file && \
               ln -sf /usr/bin/gcc-4.6 /usr/bin/gcc && \
               ln -sf /usr/bin/g++-4.6 /usr/bin/g++ && \
               ln -sf /usr/include/x86_64-linux-gnu/zconf.h /usr/include/zconf.h && \
@@ -135,8 +135,24 @@ jobs:
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
-              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage PhaseBeam 2>&1 | tee build.log
+
+              # Build PhaseBeam & LiveWallpapersPicker first so they are baked into system.img
+              make -j\$(nproc) WITHOUT_CHECK_API=true PhaseBeam LiveWallpapersPicker 2>&1 | tee build.log
+              make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee -a build.log
+
+              # Convert YAFFS2 system.img & userdata.img to raw ext4 for Vanilla AEmulator & AEmulator Plus
+              mv out/target/product/generic/system.img out/target/product/generic/system_yaffs2.img
+              out/host/linux-x86/bin/make_ext4fs -s -l 256M -a system out/target/product/generic/system_sparse.img out/target/product/generic/system
+              out/host/linux-x86/bin/simg2img out/target/product/generic/system_sparse.img out/target/product/generic/system.img
+              rm -f out/target/product/generic/system_sparse.img
+
+              mv out/target/product/generic/userdata.img out/target/product/generic/userdata_yaffs2.img
+              out/host/linux-x86/bin/make_ext4fs -s -l 256M -a data out/target/product/generic/userdata_sparse.img out/target/product/generic/data
+              out/host/linux-x86/bin/simg2img out/target/product/generic/userdata_sparse.img out/target/product/generic/userdata.img
+              rm -f out/target/product/generic/userdata_sparse.img
+
               ls -lh out/target/product/generic/*.img
+              file out/target/product/generic/system.img out/target/product/generic/userdata.img
             "
 
       - name: Upload build log on failure
