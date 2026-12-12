@@ -55,6 +55,19 @@ jobs:
           test -f external/llvm/llvm.mk
           test -f external/clang/clang.mk
 
+          # Fetch official android-4.0.1_r1 emulator media_profiles.xml so libmedia.so/libexpat.so does not segfault
+          if [ ! -f development/tools/emulator/system/camera/media_profiles.xml ]; then
+            echo "Fetching official media_profiles.xml from android-4.0.1_r1..."
+            mkdir -p /mnt/aosp/tmp-dev development/tools/emulator/system/camera
+            git -C /mnt/aosp/tmp-dev init -q
+            git -C /mnt/aosp/tmp-dev remote add origin "$(grep -o 'fetch="[^"]*"' /mnt/aosp/local-manifest/default.xml | cut -d'"' -f2)platform/development"
+            git -C /mnt/aosp/tmp-dev fetch --depth=1 origin refs/tags/android-4.0.1_r1
+            git -C /mnt/aosp/tmp-dev checkout FETCH_HEAD -- tools/emulator/system/camera/media_profiles.xml
+            cp /mnt/aosp/tmp-dev/tools/emulator/system/camera/media_profiles.xml development/tools/emulator/system/camera/media_profiles.xml
+            rm -rf /mnt/aosp/tmp-dev
+          fi
+          head -n 5 development/tools/emulator/system/camera/media_profiles.xml
+
           # Remove .repo and unused Darwin/Windows prebuilts to reclaim ~15-20 GB before compiling
           rm -rf /mnt/aosp/src/.repo
           rm -rf /mnt/aosp/src/prebuilt/darwin-x86 /mnt/aosp/src/prebuilt/windows
@@ -77,7 +90,7 @@ jobs:
               libc6-dev-i386 lib32ncurses5-dev x11proto-core-dev \
               libx11-dev libx11-dev:i386 lib32z1-dev ccache \
               libgl1-mesa-dev libgl1-mesa-glx:i386 \
-              libxml2-utils xsltproc unzip python bc libswitch-perl file && \
+              libxml2-utils xsltproc unzip python bc libswitch-perl && \
               ln -sf /usr/bin/gcc-4.6 /usr/bin/gcc && \
               ln -sf /usr/bin/g++-4.6 /usr/bin/g++ && \
               ln -sf /usr/include/x86_64-linux-gnu/zconf.h /usr/include/zconf.h && \
@@ -121,26 +134,15 @@ jobs:
               mkdir -p sdk/sdkmanager/libs/sdklib/src/com/android/appauth
               printf 'package com.android.appauth;\nimport java.io.PrintStream;\nimport java.security.PrivateKey;\nimport java.security.PublicKey;\npublic class Certificate {\n  public static final int VERSION = 1;\n  public static final int TYPE_IDENTITY = 1;\n  public static final int DIGEST_TYPE = 1;\n  public void setVersion(int v) {}\n  public void setType(int t) {}\n  public void setHashAlgo(int h) {}\n  public void setPublicKey(PublicKey k) {}\n  public void setEntityName(String name) {}\n  public void signWith(Certificate c, PrivateKey k) {}\n  public boolean isSignedBy(Certificate c) { return true; }\n  public void writeTo(PrintStream ps) {}\n}\n' > sdk/sdkmanager/libs/sdklib/src/com/android/appauth/Certificate.java
 
-              # Provide missing emulator camera media_profiles.xml expected by build/
-              if [ ! -f development/tools/emulator/system/camera/media_profiles.xml ]; then
-                mkdir -p development/tools/emulator/system/camera
-                EXISTING_MP=\$(find device -name 'media_profiles.xml' | head -n 1)
-                if [ -n \"\$EXISTING_MP\" ]; then
-                  cp \"\$EXISTING_MP\" development/tools/emulator/system/camera/media_profiles.xml
-                else
-                  printf '<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<MediaSettings>\n  <CamcorderProfiles>\n    <EncoderProfile quality=\"high\" fileFormat=\"3gp\" duration=\"30\">\n      <Video codec=\"m4v\" bitRate=\"384000\" width=\"352\" height=\"288\" frameRate=\"15\" />\n      <Audio codec=\"amrnb\" bitRate=\"12200\" sampleRate=\"8000\" channels=\"1\" />\n    </EncoderProfile>\n    <EncoderProfile quality=\"low\" fileFormat=\"3gp\" duration=\"30\">\n      <Video codec=\"m4v\" bitRate=\"192000\" width=\"176\" height=\"144\" frameRate=\"15\" />\n      <Audio codec=\"amrnb\" bitRate=\"12200\" sampleRate=\"8000\" channels=\"1\" />\n    </EncoderProfile>\n    <ImageEncoding quality=\"90\" />\n    <ImageEncoding quality=\"80\" />\n    <ImageEncoding quality=\"70\" />\n    <ImageDecoding memCap=\"20000000\" />\n    <Camera />\n  </CamcorderProfiles>\n  <EncoderOutputFileFormat name=\"3gp\" />\n  <EncoderOutputFileFormat name=\"mp4\" />\n  <VideoEncoderCap name=\"h264\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"12000000\" minFrameWidth=\"176\" maxFrameWidth=\"1280\" minFrameHeight=\"144\" maxFrameHeight=\"720\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <VideoEncoderCap name=\"h263\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"1000000\" minFrameWidth=\"176\" maxFrameWidth=\"352\" minFrameHeight=\"144\" maxFrameHeight=\"288\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <VideoEncoderCap name=\"m4v\" enabled=\"true\" minBitRate=\"64000\" maxBitRate=\"2000000\" minFrameWidth=\"176\" maxFrameWidth=\"1280\" minFrameHeight=\"144\" maxFrameHeight=\"720\" minFrameRate=\"1\" maxFrameRate=\"30\" />\n  <AudioEncoderCap name=\"aac\" enabled=\"true\" minBitRate=\"8192\" maxBitRate=\"96000\" minSampleRate=\"8000\" maxSampleRate=\"16000\" minChannels=\"1\" maxChannels=\"1\" />\n  <AudioEncoderCap name=\"amrwb\" enabled=\"true\" minBitRate=\"6600\" maxBitRate=\"23050\" minSampleRate=\"16000\" maxSampleRate=\"16000\" minChannels=\"1\" maxChannels=\"1\" />\n  <AudioEncoderCap name=\"amrnb\" enabled=\"true\" minBitRate=\"5525\" maxBitRate=\"12200\" minSampleRate=\"8000\" maxSampleRate=\"8000\" minChannels=\"1\" maxChannels=\"1\" />\n  <VideoDecoderCap name=\"wmv\" enabled=\"false\" />\n  <AudioDecoderCap name=\"wma\" enabled=\"false\" />\n</MediaSettings>\n' > development/tools/emulator/system/camera/media_profiles.xml
-                fi
-              fi
-
               source build/envsetup.sh
               lunch full-eng
               set -o pipefail
 
-              # Build PhaseBeam & LiveWallpapersPicker first so they are baked into system.img
+              # Build PhaseBeam and LiveWallpapersPicker first so they are baked into system.img
               make -j\$(nproc) WITHOUT_CHECK_API=true PhaseBeam LiveWallpapersPicker 2>&1 | tee build.log
               make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee -a build.log
 
-              # Convert YAFFS2 system.img & userdata.img to raw ext4 for Vanilla AEmulator & AEmulator Plus
+              # Convert YAFFS2 system.img & userdata.img to raw ext4 for AEmulator & AEmulator Plus
               mv out/target/product/generic/system.img out/target/product/generic/system_yaffs2.img
               out/host/linux-x86/bin/make_ext4fs -s -l 256M -a system out/target/product/generic/system_sparse.img out/target/product/generic/system
               out/host/linux-x86/bin/simg2img out/target/product/generic/system_sparse.img out/target/product/generic/system.img
@@ -151,8 +153,10 @@ jobs:
               out/host/linux-x86/bin/simg2img out/target/product/generic/userdata_sparse.img out/target/product/generic/userdata.img
               rm -f out/target/product/generic/userdata_sparse.img
 
-              ls -lh out/target/product/generic/*.img
-              file out/target/product/generic/system.img out/target/product/generic/userdata.img
+              # Package into a factory-style .tgz for direct import into AEmulator & AEmulator Plus
+              tar -czvf out/target/product/generic/irk89-aemulator.tgz -C out/target/product/generic system.img ramdisk.img userdata.img
+
+              ls -lh out/target/product/generic/*.img out/target/product/generic/*.tgz
             "
 
       - name: Upload build log on failure
@@ -168,11 +172,11 @@ jobs:
         shell: bash
         run: |
           sudo chown -R $USER:$USER /mnt/aosp/src/out || true
-          FOUND_IMGS=$(find /mnt/aosp/src/out -name "*.img" 2>/dev/null)
+          FOUND_IMGS=$(find /mnt/aosp/src/out -name "*.img" -o -name "*.tgz" 2>/dev/null)
           if [ -n "$FOUND_IMGS" ]; then
-            echo "Found images:"
+            echo "Found build outputs:"
             echo "$FOUND_IMGS"
-            find /mnt/aosp/src/out -name "*.img" -exec chmod 644 {} +
+            find /mnt/aosp/src/out \( -name "*.img" -o -name "*.tgz" \) -exec chmod 644 {} +
           else
             echo "=== Compiler Errors ==="
             grep -E "error:|Error [0-9]+|No rule to make target|Stop\." /mnt/aosp/src/build.log | tail -n 40 || true
@@ -187,6 +191,7 @@ jobs:
           name: irk89-images
           path: |
             /mnt/aosp/src/out/**/*.img
+            /mnt/aosp/src/out/**/*.tgz
             /mnt/aosp/src/build.log
           if-no-files-found: warn
           retention-days: 7
