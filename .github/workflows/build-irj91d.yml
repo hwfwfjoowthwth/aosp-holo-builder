@@ -79,6 +79,8 @@ jobs:
               rm -rf device/samsung device/moto device/ti development/apps/SpareParts && \
               ls -la external/clang/clang.mk external/llvm/llvm.mk && \
               git -C external/qemu checkout -- . && \
+              sed -i 's/^ private:/ protected:/g' external/chromium/net/url_request/url_request_context.h && \
+              sed -i 's/dns_cert_checker_\.get()/dns_cert_checker_/g' frameworks/base/media/libstagefright/chromium_http/support.cpp && \
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
               git -C dalvik checkout -- vm/native/dalvik_system_Zygote.cpp && \
