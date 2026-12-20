@@ -145,9 +145,9 @@
   <project path="external/yaffs2" name="platform/external/yaffs2" revision="6232e2d5ab34a40d710e4b05ab0ec6e3727804e7" />
   <project path="external/zlib" name="platform/external/zlib" revision="96c70b1df1629d7f0eb8f666045bfd5eb062cebf" />
   <project path="frameworks/base" name="platform/frameworks/base" revision="65b7011129752e38ca06cfcecc4caf919ac23789" />
-  <project path="frameworks/compile/libbcc" name="platform/frameworks/compile/libbcc" revision="873aa907beea8154ae31a6a136712fee1d725b2e" />
-  <project path="frameworks/compile/linkloader" name="platform/frameworks/compile/linkloader" revision="aa989ef2e7e983ee09d0b4e02f6189da26117198" />
-  <project path="frameworks/compile/slang" name="platform/frameworks/compile/slang" revision="48b72bf3ea4a7dc66a0b59734aeb0c4adfb4d9d1" />
+  <project path="frameworks/compile/libbcc" name="platform/frameworks/compile/libbcc" />
+  <project path="frameworks/compile/linkloader" name="platform/frameworks/compile/linkloader" />
+  <project path="frameworks/compile/slang" name="platform/frameworks/compile/slang" />
   <project path="frameworks/ex" name="platform/frameworks/ex" revision="af82e06b81af7bbc5f5c110f90967b67ddb59501" />
   <project path="frameworks/media/libvideoeditor" name="platform/frameworks/media/libvideoeditor" revision="b5d1403c0d10d27bfce22e4898597c7015ab3547" />
   <project path="frameworks/opt/emoji" name="platform/frameworks/opt/emoji" revision="49f8fa5f480ae382f9087fde333b50072b214ad2" />
