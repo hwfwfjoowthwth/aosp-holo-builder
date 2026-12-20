@@ -45,7 +45,7 @@
   <project path="external/bsdiff" name="platform/external/bsdiff" revision="df980d633fd0bdc0b89af26630f543d91bb87e68" />
   <project path="external/bzip2" name="platform/external/bzip2" revision="9ac1ec23f7a9ad61bec16960ec33635f78097441" />
   <project path="external/chromium" name="platform/external/chromium" revision="65c319f53146d0abd17222954039175a5bda9144" />
-  <project path="external/clang" name="platform/external/clang" revision="0e5abb8479543bf2517bc4a1332017d627fa61bc" />
+  <project path="external/clang" name="platform/external/clang" />
   <project path="external/collada" name="platform/external/collada" revision="02162e6493a2ed2517de46bf822ffc9e01168e1c" />
   <project path="external/dbus" name="platform/external/dbus" revision="6881a39384a9dea44aacbc315245c283f6ac75ca" />
   <project path="external/dhcpcd" name="platform/external/dhcpcd" revision="153e43407d580b178f4b084ad78417179138b11a" />
@@ -95,7 +95,7 @@
   <project path="external/libvpx" name="platform/external/libvpx" revision="3a40da0d96da5c520e7707aa14f48a80956e20d7" />
   <project path="external/libxml2" name="platform/external/libxml2" revision="f2da8ef9b4e7243c19e295fed847fa897e8230d3" />
   <project path="external/libxslt" name="platform/external/libxslt" revision="d9120218522dc5da663e78996d0f042c0a62bc5e" />
-  <project path="external/llvm" name="platform/external/llvm" revision="53d48080e55bf0c99cb7ca9de5b15a084d7324b5" />
+  <project path="external/llvm" name="platform/external/llvm" />
   <project path="external/markdown" name="platform/external/markdown" revision="21ce115e566aa5af7fe8a971805af1daab12c754" />
   <project path="external/mesa3d" name="platform/external/mesa3d" revision="30c44184d6e7db8efba60b7835d107a10f644020" />
   <project path="external/mksh" name="platform/external/mksh" revision="5155f1c7438ef540d7b25eb70aa1639579795b07" />
