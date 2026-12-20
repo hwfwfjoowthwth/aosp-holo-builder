@@ -135,7 +135,7 @@
   <project path="external/tremolo" name="platform/external/tremolo" revision="9b3d8e4193fb5c75678ea8dc49806f498769a541" />
   <project path="external/v8" name="platform/external/v8" revision="d85c14422ed4297762a73b74af12e7957a63cb74" />
   <project path="external/valgrind" name="platform/external/valgrind" revision="b0b1f607a8d73226069e80a2c78ed8cbded92ee6" />
-  <project path="external/webkit" name="platform/external/webkit" revision="916d73f380d9622868143d48571e3a09499979c7" />
+  <project path="external/webkit" name="platform/external/webkit" />
   <project path="external/webp" name="platform/external/webp" revision="b760a2615c614554d4ab2961aa4671d9b382c949" />
   <project path="external/webrtc" name="platform/external/webrtc" revision="0d752f593019b9fb34e51c403cd330e38915f278" />
   <project path="external/wpa_supplicant" name="platform/external/wpa_supplicant" revision="92202cf7a2e615b65e892aa8f633b469ddcb522e" />
