@@ -83,6 +83,10 @@ jobs:
               sed -i 's/return true;/return;/g; s/return false;/return;/g' frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
               grep -n -C 5 "onSurfaceTextureDestroyed" frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
               sed -i 's/AutoFillManager/AutofillManager/g; s/AutoFillType/AutofillType/g' external/webkit/Source/WebKit/android/WebCoreSupport/autofill/* && \
+              sed -i '/public static NdefRecord createUri(Uri uri)/i \    public static NdefRecord createUri(String uriString) { return createUri(Uri.parse(uriString)); }' frameworks/base/core/java/android/nfc/NdefRecord.java && \
+              sed -i '/STATE_SCHEDULED/!b;n' frameworks/base/core/java/android/provider/CalendarContract.java && \
+              sed -i '/interface CalendarAlertsColumns/a \        public static final int STATE_SCHEDULED = 0;' frameworks/base/core/java/android/provider/CalendarContract.java && \
+              sed -i '/SUGGEST_COLUMN_INTENT_DATA/a \    public final static String SUGGEST_COLUMN_LAST_ACCESS_HINT = "suggest_last_access_hint";' frameworks/base/core/java/android/app/SearchManager.java && \
               sed -i '1i #ifndef ANDROID_CONTENT_BROWSER_TAB_CONTENTS_TAB_CONTENTS_H_' external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               echo '#endif' >> external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               rm -rf device/samsung device/moto device/ti development/apps/SpareParts development/tools/jdwpspy && \
