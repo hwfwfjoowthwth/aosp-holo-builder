@@ -76,6 +76,8 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
+              git -C frameworks/base fetch aosp refs/tags/android-4.0.1_r1 --depth=1 && \
+              git -C frameworks/base checkout FETCH_HEAD -- libs/rs && \
               sed -i '1i #ifndef ANDROID_CONTENT_BROWSER_TAB_CONTENTS_TAB_CONTENTS_H_' external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               echo '#endif' >> external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               rm -rf device/samsung device/moto device/ti development/apps/SpareParts development/tools/jdwpspy && \
