@@ -76,8 +76,13 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
-              sed -i 's/libchromium_net//g' external/webkit/Android.mk && \
-              sed -i '/LOCAL_STATIC_LIBRARIES +=/a \    libchromium_net \\' external/webkit/Android.mk && \
+            python -c '
+            p = "external/webkit/Android.mk"
+            s = open(p).read()
+            s = s.replace("libchromium_net \\", "").replace("libchromium_net", "")
+            s += "\nLOCAL_STATIC_LIBRARIES += libchromium_net\n"
+            open(p, "w").write(s)
+            ' && \
               rm -rf device/samsung device/moto device/ti development/apps/SpareParts && \
               ls -la external/clang/clang.mk external/llvm/llvm.mk && \
               git -C external/qemu checkout -- . && \
