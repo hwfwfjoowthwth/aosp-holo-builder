@@ -44,7 +44,7 @@
   <project path="external/bouncycastle" name="platform/external/bouncycastle" revision="ea26f188e84c7677b943d83cec49372793e81445" />
   <project path="external/bsdiff" name="platform/external/bsdiff" revision="df980d633fd0bdc0b89af26630f543d91bb87e68" />
   <project path="external/bzip2" name="platform/external/bzip2" revision="9ac1ec23f7a9ad61bec16960ec33635f78097441" />
-  <project path="external/chromium" name="platform/external/chromium" />
+  <project path="external/chromium" name="platform/external/chromium" revision="65c319f53146d0abd17222954039175a5bda9144" />
   <project path="external/clang" name="platform/external/clang" />
   <project path="external/collada" name="platform/external/collada" revision="02162e6493a2ed2517de46bf822ffc9e01168e1c" />
   <project path="external/dbus" name="platform/external/dbus" revision="6881a39384a9dea44aacbc315245c283f6ac75ca" />
