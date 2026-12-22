@@ -78,7 +78,7 @@ jobs:
             bash -c "
               sed -i '1i #ifndef ANDROID_CONTENT_BROWSER_TAB_CONTENTS_TAB_CONTENTS_H_' external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               echo '#endif' >> external/chromium/chrome/browser/tab_contents/tab_contents.h && \
-              rm -rf device/samsung device/moto device/ti development/apps/SpareParts && \
+              rm -rf device/samsung device/moto device/ti development/apps/SpareParts development/tools/jdwpspy && \
               ls -la external/clang/clang.mk external/llvm/llvm.mk && \
               git -C external/qemu checkout -- . && \
               sed -i 's/^ private:/ protected:/g' external/chromium/net/url_request/url_request_context.h && \
