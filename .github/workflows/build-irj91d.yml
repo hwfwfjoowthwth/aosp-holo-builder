@@ -76,10 +76,12 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
-              sed -i 's/public boolean onSurfaceTextureDestroyed/public void onSurfaceTextureDestroyed/g; /onSurfaceTextureDestroyed/,/}/ s/return [^;]*;//g' frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
               sed -i '/LOCAL_SDK_VERSION/d' frameworks/ex/carousel/Android.mk && \
               git -C frameworks/base fetch aosp refs/tags/android-4.0.1_r1 --depth=1 && \
               git -C frameworks/base checkout FETCH_HEAD -- libs/rs graphics/jni/android_renderscript_RenderScript.cpp graphics/java/android/renderscript && \
+              sed -i 's/public boolean onSurfaceTextureDestroyed/public void onSurfaceTextureDestroyed/g' frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
+              sed -i 's/return true;/return;/g; s/return false;/return;/g' frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
+              grep -n -C 5 "onSurfaceTextureDestroyed" frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
               sed -i 's/AutoFillManager/AutofillManager/g; s/AutoFillType/AutofillType/g' external/webkit/Source/WebKit/android/WebCoreSupport/autofill/* && \
               sed -i '1i #ifndef ANDROID_CONTENT_BROWSER_TAB_CONTENTS_TAB_CONTENTS_H_' external/chromium/chrome/browser/tab_contents/tab_contents.h && \
               echo '#endif' >> external/chromium/chrome/browser/tab_contents/tab_contents.h && \
