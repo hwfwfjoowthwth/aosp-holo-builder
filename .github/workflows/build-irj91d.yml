@@ -76,6 +76,7 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
+              sed -i 's/public boolean onSurfaceTextureDestroyed/public void onSurfaceTextureDestroyed/g; /onSurfaceTextureDestroyed/,/}/ s/return [^;]*;//g' frameworks/base/graphics/java/android/renderscript/RSTextureView.java && \
               sed -i '/LOCAL_SDK_VERSION/d' frameworks/ex/carousel/Android.mk && \
               git -C frameworks/base fetch aosp refs/tags/android-4.0.1_r1 --depth=1 && \
               git -C frameworks/base checkout FETCH_HEAD -- libs/rs graphics/jni/android_renderscript_RenderScript.cpp graphics/java/android/renderscript && \
