@@ -106,7 +106,7 @@ jobs:
               set -o pipefail && \
               make -j\$(nproc) WITHOUT_CHECK_API=true ramdisk userdataimage systemimage 2>&1 | tee build.log || {
                 echo '=== ACTUAL BUILD ERRORS ==='
-                grep -n -C 5 -E '(\.java:[0-9]+:|\*\*\* \[|error:|undefined reference|cannot find)' build.log | tail -n 120
+                grep -n -C 3 "\.java:[0-9]*:" build.log | tail -n 60
                 exit 1
               }
             "
