@@ -39,8 +39,23 @@ jobs:
 
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
           repo init -u "file:///mnt/aosp/local-manifest" -b main
-          repo sync -c --force-sync --no-tags --no-clone-bundle -j4
-          
+          repo sync --force-sync --no-tags --no-clone-bundle -j4
+
+          # Verify and force-populate any repos where googlesource skipped unadvertised SHA-1s
+          for proj in "platform/external/llvm:external/llvm:75f67e0d8daa6201675d7bdec86e7e4f995f969f" \
+                      "platform/external/clang:external/clang:fbf780a9d1dbb191fc40c8af967c590e08724b74" \
+                      "platform/libcore:libcore:fa28df0d3ecd45625ae816f07303eca0821bea46"; do
+            NAME=$(echo "$proj" | cut -d: -f1)
+            DIR=$(echo "$proj" | cut -d: -f2)
+            REV=$(echo "$proj" | cut -d: -f3)
+            if [ ! -d "$DIR/.git" ] && [ ! -f "$DIR/.git" ]; then
+              echo "Manually cloning missing repo $DIR ($REV)..."
+              rm -rf "$DIR"
+              git clone "https://googlesource.com" "$DIR"
+              git -C "$DIR" checkout "$REV"
+            fi
+          done
+
       - name: Build Ubuntu 14.04 legacy builder image
         run: |
           sudo mkdir -p /mnt/docker-ctx
@@ -77,8 +92,6 @@ jobs:
             aosp-holo-builder \
             bash -c "
               rm -rf device/samsung device/moto device/ti development/apps/SpareParts development/tools/makedict && \
-              git -C external/llvm checkout -f HEAD && \
-              git -C external/clang checkout -f HEAD && \
               git -C external/qemu checkout -- . && \
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
