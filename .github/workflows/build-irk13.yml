@@ -39,7 +39,7 @@ jobs:
 
           mkdir -p /mnt/aosp/src && cd /mnt/aosp/src
           repo init -u "file:///mnt/aosp/local-manifest" -b main
-          repo sync -c --no-tags --no-clone-bundle -j4
+          repo sync -c --force-sync --no-tags --no-clone-bundle -j4
           
       - name: Build Ubuntu 14.04 legacy builder image
         run: |
@@ -76,7 +76,9 @@ jobs:
             -v "/mnt/aosp/src:/home/aosp/android" \
             aosp-holo-builder \
             bash -c "
-              rm -rf device/samsung device/moto device/ti development/apps/SpareParts && \
+              rm -rf device/samsung device/moto device/ti development/apps/SpareParts development/tools/makedict && \
+              git -C external/llvm checkout -f HEAD && \
+              git -C external/clang checkout -f HEAD && \
               git -C external/qemu checkout -- . && \
               sed -i 's/-D_FORTIFY_SOURCE=0/-U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0/g' build/core/combo/HOST_linux-x86.mk && \
               echo 'HOST_GLOBAL_LDLIBS += -Wl,--no-as-needed -ldl' >> build/core/combo/HOST_linux-x86.mk && \
