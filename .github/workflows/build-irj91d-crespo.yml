@@ -1,4 +1,4 @@
-name: Build ICS IRJ91D
+name: Build ICS IRJ91D Crespo
 
 on:
   workflow_dispatch:
